@@ -1,32 +1,49 @@
-myLibrary = [];
-
-function Book(title,author,pages,status)
-{
-    this.id = crypto.randomUUID();
-    this.title = title;
-    this.author = author;
-    this.pages = pages;
-    this.status = status;
+// Book blueprint
+class Book{
+    constructor(tittle, author, pages, status){
+        this.id = crypto.randomUUID();
+        this.title = tittle;
+        this.author = author;
+        this.pages = pages;
+        this.status = status;
+    }
 }
 
-function addBook(title,author,pages,status)
-{
-    const newBook = new Book(title,author,pages,status);
+//Library logic
+class Library{
+    constructor(){
+        this.myLibrary = [];
+    }
 
-    myLibrary.push(newBook);
-
-    displayBooks();
+    addBook(book){
+        this.myLibrary.push(book);
+    }
+    removeBook(id){
+        this.myLibrary = this.myLibrary.filter(book =>book.id !== id)
+    }
+    toggleStatus(id){
+        const book = this.myLibrary.find((book) => book.id === id);
+        if(book){
+            book.status = !book.status;
+        }
+    }
 }
 
-function displayBooks()
-{
-    const bookDisplay = document.querySelector(".card-container");
-    const cardPlus = document.querySelector(".cardPlus");
+//UI handling
+class BookDisplay{
+    constructor(library){
+        this.library = library;
+        this.bookDisplay = document.querySelector(".card-container");
+        this.cardPlus = document.querySelector(".cardPlus");
 
-    bookDisplay.innerHTML = "";
-    bookDisplay.appendChild(cardPlus);
+    }
 
-    myLibrary.forEach((book) => {
+    render(){
+        
+    this.bookDisplay.innerHTML = "";
+    this.bookDisplay.appendChild(this.cardPlus);
+
+    this.library.myLibrary.forEach(book => {
         const bookCard = document.createElement("div");
         bookCard.classList.add("card" ); 
         
@@ -39,68 +56,79 @@ function displayBooks()
         <p><strong>Status: ${book.status ? "Read" : "Not read yet"}</strong></p>
          </div>
         <div class="card-btn">
-            <button onclick="removeBook('${book.id}')">Remove</button>
-            <button onclick="toggleStatus('${book.id}')">Toggle Status</button>
+            <button class="remove-btn">Remove</button>
+            <button class="toggle-btn">Toggle Status</button>
         </div>
         
         `;
 
-        bookDisplay.insertBefore(bookCard,cardPlus);
+        bookCard.querySelector(".remove-btn").addEventListener("click", () => {
+        app.removeBook(book.id);
+        });
+
+        bookCard.querySelector(".toggle-btn").addEventListener("click", () => {
+        app.toggleStatus(book.id);
+        });
+
+        this.bookDisplay.insertBefore(bookCard,this.cardPlus);
     });
 
-
-}
-
-function removeBook(id)
-{
-    myLibrary =myLibrary.filter((book) =>{
-        book.id !== id;
-    })
-    displayBooks();
-}
-
-function toggleStatus(id) {
-    const book = myLibrary.find((book) => book.id === id);
-    if (book) {
-        book.status = !book.status;
     }
-    displayBooks();
 }
 
+//App controller
 
-const form = document.getElementById("bookForm");
-form.addEventListener("submit", (e) => {
-    e.preventDefault();
+class App {
+  constructor() {
+    this.library = new Library();
+    this.display = new BookDisplay(this.library);
+    this.initModal();
+    this.initForm();
+  }
 
-    const title = document.getElementById("title").value;
-    const author = document.getElementById("author").value;
-    const pages = document.getElementById("pages").value;
-    const status = document.getElementById("status").checked;
+  addBook(title, author, pages, status) {
+    const book = new Book(title, author, pages, status);
+    this.library.addBook(book);
+    this.display.render();
+  }
 
-    addBook(title, author, pages, status);
+  removeBook(id) {
+    this.library.removeBook(id);
+    this.display.render();
+  }
 
-    form.reset();
-});
+  toggleStatus(id) {
+    this.library.toggleStatus(id);
+    this.display.render();
+  }
 
+  initForm() {
+    const form = document.getElementById("bookForm");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("title").value;
+      const author = document.getElementById("author").value;
+      const pages = document.getElementById("pages").value;
+      const status = document.getElementById("status").checked;
 
- cardPlus = document.querySelector(".cardPlus");
-const modal = document.querySelector(".modal");
-const closeBtn = document.querySelector(".close")
-const cancel = document.querySelector(".cancel-btn")
+      this.addBook(title, author, pages, status);
+      form.reset();
+      document.querySelector(".modal").style.display = "none";
+    });
+  }
 
-cardPlus.addEventListener('click', function()
-{
-    modal.style.display = "block";
-});
-closeBtn.addEventListener('click', function()
-{
-    modal.style.display = "none";
-});
-cancel.addEventListener('click', function()
-{
-    modal.style.display = "none";
-});
+  initModal() {
+    const modal = document.querySelector(".modal");
+    const cardPlus = document.querySelector(".cardPlus");
+    const closeBtn = document.querySelector(".close");
+    const cancelBtn = document.querySelector(".cancel-btn");
 
-addBook("The Hobbit", "J. R. R. Tolkien", 320, false);
+    cardPlus.addEventListener("click", () => modal.style.display = "block");
+    closeBtn.addEventListener("click", () => modal.style.display = "none");
+    cancelBtn.addEventListener("click", () => modal.style.display = "none");
+  }
+}
+//Launch the app
+const app = new App();
 
 
